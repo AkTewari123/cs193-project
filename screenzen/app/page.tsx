@@ -16,12 +16,26 @@ import Image from "next/image";
 import localFont from "next/font/local";
 import type { AppProps } from "next/app";
 import Link from "next/link";
+import checkAuth from "./components/checkAuth";
+import { useEffect } from "react";
+import Loader from "./components/Loader";
 const myFont = localFont({
   src: "./Fonts/FontshareKit-2611003180/Satoshi/Fonts/WEB/fonts/Satoshi-Medium.woff2",
 });
 
 export default function Home() {
-  return (
+  const [supabase, setSupabase] = React.useState<any>(null);
+  const [rendered, setRendered] = React.useState<boolean>(false);
+  useEffect(() => {
+    checkAuth(true).then((result?) => {
+      setSupabase(result?.supabaseClient);
+      if (result?.user) {
+        window.location.href = "/settings";
+      }
+      setRendered(true);
+    });
+  }, []);
+  return rendered ? (
     <div className={myFont.className}>
       <h1 className="text-3xl font-bold text-center mt-4">
         Welcome to ScreenZen!
@@ -64,8 +78,34 @@ export default function Home() {
               </div>
             </div>
           </form>
+          <Button
+            className="w-full mt-2"
+            onClick={() => {
+              supabase.auth
+                .signInWithPassword({
+                  email: (document.getElementById("email") as HTMLInputElement)
+                    .value,
+                  password: (
+                    document.getElementById("password") as HTMLInputElement
+                  ).value,
+                })
+                .then((result: any) => {
+                  if (result.error) {
+                    console.log(result.error);
+                    alert("Error logging in: " + result.error.message);
+                  } else {
+                    console.log("Logged in successfully");
+                    window.location.href = "/settings";
+                  }
+                });
+            }}
+          >
+            Sign In
+          </Button>
         </CardContent>
       </Card>
     </div>
+  ) : (
+    <Loader />
   );
 }

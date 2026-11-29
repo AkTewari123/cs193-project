@@ -1,5 +1,4 @@
 "use client";
-import * as React from "react";
 import { createClient } from "@/lib/supabase/client";
 import { v4 as uuidv4 } from "uuid";
 
@@ -19,12 +18,23 @@ import localFont from "next/font/local";
 import type { AppProps } from "next/app";
 import Link from "next/link";
 import { toast } from "react-toastify";
+import checkAuth from "../components/checkAuth";
+import { useEffect, useState } from "react";
+import Loader from "../components/Loader";
 const myFont = localFont({
   src: "../Fonts/FontshareKit-2611003180/Satoshi/Fonts/WEB/fonts/Satoshi-Medium.woff2",
 });
 
 export default function Home() {
-  return (
+  const [supabase, setSupabase] = useState<any>(null);
+  const [rendered, setRendered] = useState<boolean>(false);
+  useEffect(() => {
+    checkAuth(true, true).then((result?) => {
+      setSupabase(result?.supabaseClient);
+      setRendered(true);
+    });
+  }, []);
+  return rendered ? (
     <div className={myFont.className}>
       <h1 className="text-3xl font-bold text-center mt-4">
         Welcome to ScreenZen!
@@ -89,7 +99,6 @@ export default function Home() {
                     ).value;
 
                     console.log("url:", process.env.NEXT_PUBLIC_SUPABASE_URL!);
-                    const supabase = createClient();
                     const { data: existingUser } = await supabase
                       .from("users")
                       .select("*")
@@ -145,5 +154,7 @@ export default function Home() {
         </CardContent>
       </Card>
     </div>
+  ) : (
+    <Loader />
   );
 }
