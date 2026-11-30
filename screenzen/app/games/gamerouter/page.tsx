@@ -1,0 +1,83 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import checkAuth from "@/app/components/checkAuth";
+import Loader from "@/app/components/Loader";
+declare const chrome: any;
+
+export default function Dashboard() {
+  const [rendered, setRendered] = useState<boolean>(false);
+  const [supabase, setSupabase] = useState<any>(null);
+  const [card, setCard] = useState<any>(null);
+  const [user, setUser] = useState<{
+    auth_id: string;
+    credit_score: number;
+  } | null>(null);
+
+  const [time, setTime] = useState(0);
+  const [timeLeft, setLeft] = useState(-1);
+  useEffect(() => {
+    checkAuth(true, true).then(async (result?) => {
+      if (!result?.user) {
+        window.location.href = "/";
+        return;
+      }
+      setUser(result?.user);
+      setSupabase(result?.supabaseClient);
+      setRendered(true);
+      const score = result.user.credit_score;
+
+      const seconds = score > 700 ? 5 : score > 500 ? 10 : 15;
+
+      const { data: gameCard } = await result.supabaseClient
+        .from("gamecards")
+        .select("full_url")
+        .eq("auth_id", result?.user.auth_id)
+        .single();
+      console.log(gameCard);
+      setTime(seconds);
+      setLeft(seconds);
+      setCard(gameCard?.full_url);
+      setInterval(() => {
+        setLeft((prev) => {
+          if (prev > 0) {
+            prev -= 0.5;
+          }
+          return prev;
+        });
+      }, 500);
+    });
+  }, []);
+
+  return rendered ? (
+    <>
+      <h1 className={"text-4xl text-center"}>Meditation</h1>
+      <p>Relax, you will be meditating for {time} seconds</p>
+      {timeLeft > -1 ? <h1>Time Left: {timeLeft}</h1> : <></>}
+      {timeLeft}
+      {timeLeft == 0 ? (
+        <Button
+          onClick={async () => {
+            await supabase
+              .from("gamecards")
+              .update({
+                is_resolved: true,
+              })
+              .eq("auth_id", user?.auth_id);
+            console.log(card);
+            window.location.href = card;
+          }}
+        >
+          Back to page
+        </Button>
+      ) : (
+        <></>
+      )}
+    </>
+  ) : (
+    <>
+      <Loader />
+    </>
+  );
+}
