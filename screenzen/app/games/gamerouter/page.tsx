@@ -1,83 +1,61 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import checkAuth from "@/app/components/checkAuth";
 import Loader from "@/app/components/Loader";
-declare const chrome: any;
+import { useEffect } from "react";
 
-export default function Dashboard() {
-  const [rendered, setRendered] = useState<boolean>(false);
-  const [supabase, setSupabase] = useState<any>(null);
-  const [card, setCard] = useState<any>(null);
-  const [user, setUser] = useState<{
-    auth_id: string;
-    credit_score: number;
-  } | null>(null);
-
-  const [time, setTime] = useState(0);
-  const [timeLeft, setLeft] = useState(-1);
+export default function GameRouter() {
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
     checkAuth(true, true).then(async (result?) => {
+      if (!params.get("origin") || !params.get("fullurl")) {
+        alert("Bad search parameters, redirecting you home...");
+        // window.location.href = "/dashboard";
+        return;
+      }
       if (!result?.user) {
         window.location.href = "/";
         return;
       }
-      setUser(result?.user);
-      setSupabase(result?.supabaseClient);
-      setRendered(true);
-      const score = result.user.credit_score;
 
-      const seconds = score > 700 ? 5 : score > 500 ? 10 : 15;
-
-      const { data: gameCard } = await result.supabaseClient
+      const { data: gameCard, error: cardError } = await result.supabaseClient
         .from("gamecards")
-        .select("full_url")
+        .select("full_url, num_attempts, last_updated")
         .eq("auth_id", result?.user.auth_id)
+        .eq("for_website", params.get("origin"))
         .single();
-      console.log(gameCard);
-      setTime(seconds);
-      setLeft(seconds);
-      setCard(gameCard?.full_url);
-      setInterval(() => {
-        setLeft((prev) => {
-          if (prev > 0) {
-            prev -= 0.5;
-          }
-          return prev;
-        });
-      }, 500);
+      alert(cardError?.message);
+      if (gameCard) {
+        // calculates time difference in ms & compares them
+        const twoHoursInMs = 2 * 60 * 60 * 1000;
+        const isWithinTwoHours =
+          Math.abs(Date.now() - new Date(gameCard["last_updated"]).getTime()) <=
+          twoHoursInMs;
+        // check the amount of opens & timespan of attempts
+        if (gameCard["num_attempts"] >= 3 && isWithinTwoHours) {
+          alert("You've tried too many times... Redirecting you to the start");
+          window.location.href = "/dashboard";
+        }
+        await result.supabaseClient
+          .from("gamecards")
+          .update({
+            num_opens: gameCard["num_attempts"] + 1,
+            last_updated: new Date().toISOString(),
+          })
+          .eq("auth_id", result?.user.auth_id)
+          .eq("for_website", params.get("origin"));
+      } else {
+        // if they try to go here but there's no
+        alert("Gamecard not found, redirecting...");
+        const search = params.get("fullurl");
+
+        window.location.href = search || "";
+      }
     });
   }, []);
-
-  return rendered ? (
+  return (
     <>
-      <h1 className={"text-4xl text-center"}>Meditation</h1>
-      <p>Relax, you will be meditating for {time} seconds</p>
-      {timeLeft > -1 ? <h1>Time Left: {timeLeft}</h1> : <></>}
-      {timeLeft}
-      {timeLeft == 0 ? (
-        <Button
-          onClick={async () => {
-            await supabase
-              .from("gamecards")
-              .update({
-                is_resolved: true,
-              })
-              .eq("auth_id", user?.auth_id);
-            console.log(card);
-            window.location.href = card;
-          }}
-        >
-          Back to page
-        </Button>
-      ) : (
-        <></>
-      )}
-    </>
-  ) : (
-    <>
-      <Loader />
+      <Loader></Loader>
     </>
   );
 }
