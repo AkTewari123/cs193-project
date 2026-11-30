@@ -44,13 +44,13 @@ const onStartup = async () => {
     await initSession(data.session.user.id, data.session);
   } else {
     console.log("making user log in, no session");
-    chrome.windows.create({
-      url: chrome.runtime.getURL("popup-content/popup.html"),
-      type: "popup",
-      width: 420,
-      height: 640,
-      focused: true,
-    });
+    // chrome.windows.create({
+    //   url: chrome.runtime.getURL("popup-content/popup.html"),
+    //   type: "popup",
+    //   width: 420,
+    //   height: 640,
+    //   focused: true,
+    // });
   }
 };
 
