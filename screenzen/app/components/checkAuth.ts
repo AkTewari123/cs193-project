@@ -12,7 +12,7 @@ async function checkAuth(signedInOnly = false, afterSetup = false) {
     window.location.href = "/dashboard";
   } else if (signedInOnly && !session) {
     console.log("No active session, redirecting to login");
-    window.location.href = "/login";
+    window.location.href = "/";
   } else if (session && signedInOnly) {
     const { data: signedInUser } = await supabase
       .from("users")

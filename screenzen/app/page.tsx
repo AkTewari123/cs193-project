@@ -27,7 +27,7 @@ export default function Home() {
   const [supabase, setSupabase] = React.useState<any>(null);
   const [rendered, setRendered] = React.useState<boolean>(false);
   useEffect(() => {
-    checkAuth(true).then((result?) => {
+    checkAuth().then((result?) => {
       setSupabase(result?.supabaseClient);
       if (result?.user) {
         window.location.href = "/settings";

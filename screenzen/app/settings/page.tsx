@@ -86,7 +86,7 @@ export default function SettingsPage() {
           });
           const perDay: { [key: string]: number } = {};
           times.forEach((time: any, index: number) => {
-            perDay[daysOfWeek[index]] = parseFloat(time) || 0;
+            perDay[daysOfWeek[index]] = parseFloat(time) * 60 || 0;
           });
 
           console.log("Limited websites:", limitedWebsites);
