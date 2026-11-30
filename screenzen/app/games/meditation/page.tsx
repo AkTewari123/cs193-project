@@ -4,31 +4,44 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import checkAuth from "@/app/components/checkAuth";
 import Loader from "@/app/components/Loader";
+import localFont from "next/font/local";
+const myFont = localFont({
+  src: "../../Fonts/FontshareKit-2611003180/Satoshi/Fonts/WEB/fonts/Satoshi-Medium.woff2",
+});
 
+const getTime = (credit: number): number => {
+  return credit > 800 ? 5 : credit > 700 ? 10 : credit > 600 ? 20 : 30;
+};
 export default function Dashboard() {
   const [rendered, setRendered] = useState<boolean>(false);
   const [supabase, setSupabase] = useState<any>(null);
   const [card, setCard] = useState<any>(null);
+  const [site, setSite] = useState("");
   const [user, setUser] = useState<{
     auth_id: string;
     credit_score: number;
   } | null>(null);
 
-  const [time, setTime] = useState(0);
   const [timeLeft, setLeft] = useState(-1);
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
     checkAuth(true, true).then(async (result?) => {
       if (!result?.user) {
         window.location.href = "/";
         return;
       }
+      if (!params.get("origin") || !params.get("fullurl") || !params) {
+        alert("Bad search parameters, redirecting you home...");
+        // window.location.href = "/dashboard";
+        return;
+      } else if (result.user.credit_score < 500) {
+        alert("credit score too high, bringing you home");
+        window.location.href = "/dashboard";
+        return;
+      }
       setUser(result?.user);
       setSupabase(result?.supabaseClient);
       setRendered(true);
-      const score = result.user.credit_score;
-
-      const seconds =
-        score > 800 ? 5 : score > 600 ? 10 : score > 500 ? 20 : 30;
 
       const { data: gameCard } = await result.supabaseClient
         .from("gamecards")
@@ -36,8 +49,8 @@ export default function Dashboard() {
         .eq("auth_id", result?.user.auth_id)
         .single();
       console.log(gameCard);
-      setTime(seconds);
-      setLeft(seconds);
+      setLeft(getTime(result.user.credit_score as number));
+      setSite(params.get("origin") || "");
       setCard(gameCard?.full_url);
       setInterval(() => {
         setLeft((prev) => {
@@ -52,38 +65,31 @@ export default function Dashboard() {
 
   return rendered && user ? (
     <>
-      <h1 className={"text-4xl text-center"}>Meditation</h1>
-      <p>
-        Relax, you will be meditating for{" "}
-        {user.credit_score > 800
-          ? 5
-          : user.credit_score > 600
-            ? 10
-            : user.credit_score > 500
-              ? 20
-              : 30}{" "}
-        seconds
-      </p>
-      {timeLeft > -1 ? <h1>Time Left: {timeLeft}</h1> : <></>}
-      {timeLeft}
-      {timeLeft == 0 ? (
-        <Button
-          onClick={async () => {
-            await supabase
-              .from("gamecards")
-              .update({
-                is_resolved: true,
-              })
-              .eq("auth_id", user?.auth_id);
-            console.log(card);
-            window.location.href = card;
-          }}
-        >
-          Back to page
-        </Button>
-      ) : (
-        <></>
-      )}
+      <div className={myFont.className}>
+        <h1 className={"text-4xl text-center"}>Meditation</h1>
+        <div className="text-center mt-4">
+          <p>Wait {getTime(user.credit_score)} seconds to access your site</p>
+          {timeLeft > -1 ? <h1>Time Left: {timeLeft}</h1> : <></>}
+          {timeLeft == 0 ? (
+            <Button
+              onClick={async () => {
+                await supabase
+                  .from("gamecards")
+                  .update({
+                    is_resolved: true,
+                  })
+                  .eq("auth_id", user?.auth_id);
+                console.log(card);
+                window.location.href = card;
+              }}
+            >
+              Back to {site}
+            </Button>
+          ) : (
+            <></>
+          )}
+        </div>
+      </div>
     </>
   ) : (
     <>
