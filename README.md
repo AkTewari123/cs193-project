@@ -21,3 +21,15 @@
  - Flask: Main server for updating user credit score
  - HTML, CSS, JS: Chrome extension
  - Supabase: Data storage
+
+
+
+## Setup:
+1) git clone & make a .env file in root
+2) run "cd screenzen", "npm i" & npm run dev
+ - use these for the .env:
+    NEXT_PUBLIC_SUPABASE_URL= https://rjzslpukakgtsyxlojfg.supabase.co
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqenNscHVrYWtndHN5eGxvamZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2NzcwMTYsImV4cCI6MjA4NjI1MzAxNn0.2W-Oow156Zfb-m6ZccrVPKN-IVA5gqIm8Z42fUn_AtE
+ - make an account on /signup & configure your websites on /settings
+3) go to chrome://extensions & drag in the "extension" folder
+4) activate the extension
