@@ -297,6 +297,8 @@ const validateTab = async (data, tabName, prevTab, url) => {
       data = await refreshStorage(
         data.session.user.id || data.userInfo.auth_id,
       );
+    } else {
+      return;
     }
     const limitExists = tabName in data.scheduleTimes;
     console.log("previous tab:", prevTab);

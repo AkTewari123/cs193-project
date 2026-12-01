@@ -25,11 +25,24 @@
 
 
 ## Setup:
-1) git clone & make a .env file in root
-2) run "cd screenzen", "npm i" & npm run dev
- - use these for the .env:
-    NEXT_PUBLIC_SUPABASE_URL= https://rjzslpukakgtsyxlojfg.supabase.co
-    NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqenNscHVrYWtndHN5eGxvamZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2NzcwMTYsImV4cCI6MjA4NjI1MzAxNn0.2W-Oow156Zfb-m6ZccrVPKN-IVA5gqIm8Z42fUn_AtE
- - make an account on /signup & configure your websites on /settings
-3) go to chrome://extensions & drag in the "extension" folder
-4) activate the extension
+Run `git clone https://github.com/AkTewari123/cs193-project.git` first
+
+## Website Setup:
+Run the following commands:
+1) `cd screenzen`, followed by `npm i` & `npm run dev`
+2) Then, in the `screenzen` directory make a file called `.env` and paste the following keys in:
+   ```NEXT_PUBLIC_SUPABASE_URL= https://rjzslpukakgtsyxlojfg.supabase.co```
+    ```NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqenNscHVrYWtndHN5eGxvamZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2NzcwMTYsImV4cCI6MjA4NjI1MzAxNn0.2W-Oow156Zfb-m6ZccrVPKN-IVA5gqIm8Z42fUn_AtE```
+2) Navigate to [the signup page (/signup)](http://localhost:3000/signup) on localhost
+3) After you are signed in, it will navigate to /settings. When you are on that screen put in the settings
+
+## Extension Setup:
+1) Go to [chrome://extensions](chrome://extensions)
+2) Turn on "developer mode" in the top right of the page
+3) Then, click "Load unpacked" on the top left of the page
+4) Navigate to the directory that you install the repo, and select the "extension" folder
+5) Finally, activate the extension called "ScreenZen"
+
+## Syncing the Extension
+1) Once you have installed the chrome extension, have the website up, and have an account, you should pin the extension to your searchbar
+2) Finally, go to your dashboard and click "Connect Extension"
