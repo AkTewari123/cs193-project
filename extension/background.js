@@ -56,6 +56,7 @@ const onStartup = async () => {
 
 onStartup();
 chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {
+  // catch "SET_SESSION event from the website"
   if (msg.type === "SET_SESSION" && msg.session) {
     chrome.storage.local.set({ session: msg.session }, () => {
       sendResponse({ ok: true });
@@ -76,6 +77,8 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 let initRunning = Promise.resolve();
 
 const initSession = (auth_id, session) => {
+  // makes it so that you can't setInitialSession functions running at the same time
+  // that would cause a race, so we use a promise to return this sequentially
   initRunning = initRunning
     .catch(() => {})
     .then(() => setInitialSession(session));
@@ -105,6 +108,8 @@ const setInitialSession = async (session) => {
     console.error("err:", err);
   }
 };
+
+// refreshes local storage based on the database
 const refreshStorage = async (auth_id) => {
   const { data: userData, error } = await supabaseClient
     .from("users")
@@ -182,6 +187,7 @@ chrome?.webNavigation?.onCommitted.addListener(async (details) => {
       console.log("REDIRECTING TAB: " + tabName);
     } else if (!result.needsRedirect && result.result) {
       let ticks = 0;
+      // tick down the timer if the user wants to
       saveTimeInterval = setInterval(async () => {
         ticks += 1;
         timeLeft -= 0.5;
@@ -204,6 +210,7 @@ chrome.tabs.onActivated.addListener(async (activeInfo) => {
   clearInterval(saveTimeInterval);
   let prevTab = null;
   if (tabName === null) {
+    // init loop
     const tab = await chrome.tabs.get(activeInfo.tabId);
     const url = tab.url;
     tabName = domainMap[extractDomain(url)] || extractDomain(url);
@@ -238,7 +245,7 @@ chrome.tabs.onActivated.addListener(async (activeInfo) => {
         const day = new Date().toLocaleDateString("en-US", {
           weekday: "long",
         });
-        // save on server & localstorage
+        // save on server & localstorage every 10 tick
         serverSave(
           tabName,
           timeLeft,
