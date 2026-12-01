@@ -17,7 +17,7 @@ export default function Dashboard() {
   const [user, setUser] = useState(null);
   const [myFriends, setFriends] = useState(null);
   const [best, setBest] = useState(false);
-
+  const [websites, setWebsites] = useState(null);
   useEffect(() => {
     checkAuth(true, true).then(async (result?) => {
       if (!result?.user) {
@@ -27,6 +27,12 @@ export default function Dashboard() {
       setUser(result.user);
       setSupabase(result?.supabaseClient);
       setRendered(true);
+      const { data: webData } = await result.supabaseClient
+        .from("screentime_limits")
+        .select("websites, limit_schedule")
+        .eq("auth_id", result.user["auth_id"])
+        .single();
+      setWebsites(webData);
       console.log(result.user);
       const { data: reqData, error: reqError } = await result.supabaseClient
         .from("friendrequests")
@@ -98,8 +104,15 @@ export default function Dashboard() {
             Connect Extension
           </Button>
         </div>
-        <div className="text-2xl flex items-center justify-center font-bold border rounded-sm p-2">
-          <h1>Your Credit Score is {user["credit_score"] || "undefined"}</h1>
+        <div className=" flex flex-col items-center justify-center border rounded-sm p-2">
+          <h1 className="text-2xl font-bold">
+            Your Credit Score is {user["credit_score"] || "undefined"}
+          </h1>
+          {websites ? (
+            <div>You have limits for {websites["websites"].join(", ")}</div>
+          ) : (
+            <></>
+          )}
         </div>
         <div className="border rounded-sm p-2">
           <h1 className="text-2xl font-bold">Friend Requests</h1>

@@ -178,7 +178,7 @@ chrome?.webNavigation?.onCommitted.addListener(async (details) => {
     // const userInfo = data["userInfo"];
     // const limits = data["screentime_limits"];
     const result = await validateTab(data, tabName, prevTab, url);
-
+    console.log(result);
     if (result.needsRedirect) {
       console.log("Tab has no remaining time. Redirecting...");
       chrome.tabs.update(details.tabId, {
@@ -297,7 +297,6 @@ const validateTab = async (data, tabName, prevTab, url) => {
       data = await refreshStorage(
         data.session.user.id || data.userInfo.auth_id,
       );
-    } else {
       return;
     }
     const limitExists = tabName in data.scheduleTimes;
