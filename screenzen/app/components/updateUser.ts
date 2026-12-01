@@ -1,4 +1,5 @@
 export const updateUser = async (auth_id: string, supabase: any) => {
+  // get ALL user info
   const { data: userData } = await supabase
     .from("users")
     .select("*")
@@ -33,6 +34,7 @@ export const updateUser = async (auth_id: string, supabase: any) => {
   const previousDay = days[(days.indexOf(day) - 1 + 7) % 7];
   const limit = limitData["limit_schedule"][previousDay];
   let offset = 0;
+  // cumulative offset based on violation of screentime limit
   for (const [site, time] of Object.entries(minutes_used)) {
     console.log("time: " + time);
     console.log("site: " + site);

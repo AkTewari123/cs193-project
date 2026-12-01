@@ -9,6 +9,7 @@ export async function GET(request: Request) {
 
   for (let i = 0; i < users.length; i++) {
     const user = users[i];
+    // use abstraction to update all the records
     try {
       await updateUser(user["auth_id"], supabase);
     } catch (e) {

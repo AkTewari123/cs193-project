@@ -17,8 +17,7 @@
  - Look up how long the user has been productive & account for that in the credit score as well
 
 ## Tech Stack
- - NextJS: Website that lets the user create their account & manage profioe
- - Flask: Main server for updating user credit score
+ - NextJS: Website that lets the user create their account & manage profile (also manages server)
  - HTML, CSS, JS: Chrome extension
  - Supabase: Data storage
 
