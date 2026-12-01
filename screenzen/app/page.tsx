@@ -13,12 +13,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Image from "next/image";
-import localFont from "next/font/local";
 import type { AppProps } from "next/app";
 import Link from "next/link";
 import checkAuth from "./components/checkAuth";
 import { useEffect } from "react";
 import Loader from "./components/Loader";
+import localFont from "next/font/local";
 const myFont = localFont({
   src: "./Fonts/FontshareKit-2611003180/Satoshi/Fonts/WEB/fonts/Satoshi-Medium.woff2",
 });

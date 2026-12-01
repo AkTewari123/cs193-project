@@ -29,7 +29,7 @@ export default function Home() {
   const [supabase, setSupabase] = useState<any>(null);
   const [rendered, setRendered] = useState<boolean>(false);
   useEffect(() => {
-    checkAuth(true, true).then((result?) => {
+    checkAuth().then((result?) => {
       setSupabase(result?.supabaseClient);
       setRendered(true);
     });
@@ -131,6 +131,14 @@ export default function Home() {
                             user_name: username,
                             created_at: new Date().toISOString(),
                           });
+                        const { error: reqError } = await supabase
+                          .from("friendrequests")
+                          .insert({
+                            email: email,
+                            created_at: new Date().toISOString(),
+                            requests: [],
+                          });
+                        if (reqError) alert(reqError.messsage);
                         if (insertError) {
                           console.error(insertError);
                           toast.error(

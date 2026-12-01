@@ -53,7 +53,7 @@ export async function GET(request: Request) {
   await supabase
     .from("users")
     .update({
-      credit_score: credit_score + offset,
+      credit_score: Math.min(Math.max(credit_score + offset, 0), 900),
     })
     .eq("auth_id", auth_id);
   await supabase

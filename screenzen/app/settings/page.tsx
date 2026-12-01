@@ -101,7 +101,6 @@ export default function SettingsPage() {
           const { error: usageError } = await supabase
             .from("usage_data")
             .insert({
-              num_opens: 0,
               auth_id: user.auth_id,
               minutes_used: usageArray,
             });
